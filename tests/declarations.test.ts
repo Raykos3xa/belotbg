@@ -79,6 +79,63 @@ describe('ръчни анонси', () => {
     expect(declaration.combos[0].points).toBe(20);
   });
 
+  it('не позволява шест или седем поредни карти да се разделят на по-малки поредици', () => {
+    const game = playingGame('H');
+    setHand(game, 0, '7C 8C 9C 10C JC QC 7D 8D');
+    const options = game.announcementOptions(0);
+    expect(options.combos.map((combo) => [combo.kind, combo.length, combo.points])).toEqual([
+      ['sequence', 5, 100],
+    ]);
+    // Терца 7-8-9 не е част от каноничния избор при шест поредни карти.
+    const tierce = {
+      kind: 'sequence' as const,
+      points: 20,
+      length: 3,
+      topRank: '9' as const,
+      suit: 'C' as const,
+      cards: CS('7C 8C 9C'),
+    };
+    expect(game.declare(0, [tierce])).toBe(false);
+    expect(game.state.deal!.declarations[0].decided).toBe(false);
+    expect(game.declare(0, [options.combos[0]])).toBe(true);
+    expect(game.state.deal!.declarations[0].combos).toHaveLength(1);
+    expect(game.state.deal!.declarations[0].combos[0].points).toBe(100);
+    expect(game.state.deal!.declarations[0].combos[0].cards.map((c) => c.rank)).toEqual([
+      '8',
+      '9',
+      '10',
+      'J',
+      'Q',
+    ]);
+  });
+
+  it('позволява квинта и терца заедно при осем поредни карти', () => {
+    const game = playingGame('H');
+    setHand(game, 0, '7C 8C 9C 10C JC QC KC AC');
+    const options = game.announcementOptions(0);
+    expect(options.belots).toEqual([]);
+    expect(options.combos.map((combo) => [combo.length, combo.points])).toEqual([
+      [5, 100],
+      [3, 20],
+    ]);
+    const fakeQuinte = {
+      kind: 'sequence' as const,
+      points: 100,
+      length: 5,
+      topRank: 'Q' as const,
+      suit: 'C' as const,
+      cards: CS('8C 9C 10C JC QC'),
+    };
+    expect(game.declare(0, [fakeQuinte])).toBe(false);
+    expect(game.declare(0, options.combos)).toBe(true);
+    const declaration = game.state.deal!.declarations[0];
+    expect(declaration.combos).toHaveLength(2);
+    expect(declaration.combos.map((combo) => combo.cards.map((c) => c.rank).join(','))).toEqual([
+      '10,J,Q,K,A',
+      '7,8,9',
+    ]);
+  });
+
   it('не разрешава една карта да е едновременно в каре и поредица', () => {
     const game = playingGame('H');
     setHand(game, 0, '9C 9D 9H 9S 10C JC 7D 8D');

@@ -2907,12 +2907,6 @@ button:disabled {
   letter-spacing: 0.03em;
 }
 
-.gameover-note {
-  margin: 10px 0 0;
-  font-size: 11px;
-  color: var(--text-faint);
-}
-
 .gameover-stats {
   display: flex;
   justify-content: center;

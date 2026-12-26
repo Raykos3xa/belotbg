@@ -138,7 +138,7 @@ Rules follow <https://belot.bg/belot/rules/>. The same summary is available in-g
 
 ### Announcements and bonuses
 
-- **Sequences** in one suit: tierce (3 cards) = 20, quarte (4 cards) = 50, quinte (5 cards) = 100. Order is 7-8-9-10-J-Q-K-A. Every sub-sequence of three to five cards in a run is selectable. For example, an eight-card run can be split into a quinte and a tierce. The picker removes combinations that share a card with your new pick.
+- **Sequences** in one suit: tierce (3 cards) = 20, quarte (4 cards) = 50, quinte (5 cards) = 100. Order is 7-8-9-10-J-Q-K-A. A run is never split into overlapping windows: 5, 6 or 7 consecutive cards make one quinte from the highest five cards, and 8 consecutive cards make a quinte (10–A) plus a tierce (7–9) for 120 total. Smaller sub-sequences inside a longer run are not valid announcements and are rejected. The picker removes combinations that share a card with your new pick.
 - **Kares** (four of a kind): 10/Q/K/A = 100, nines = 150, jacks = 200.
 - **Belot**: K + Q of trumps = 20. In All Trump, K + Q of any suit counts when the pair is played validly.
 - A card cannot belong to both a sequence and a kare: the declaration popup lets you choose which combinations to declare and automatically deselects any pick that shares a card with a newly selected one.
@@ -152,16 +152,20 @@ Rules follow <https://belot.bg/belot/rules/>. The same summary is available in-g
 
 Raw totals = card points + announcements + belots + last-trick 10 + capot 90 (with the NT doubling described above).
 
-- **Declarer made it** (raw total strictly greater than the opponents'): each team scores its own raw total divided by 10, rounded so the two rounded scores add up to the rounded deal total (e.g. 76–86 over 162 → 7–9, not 8–9).
+- **Declarer made it** (raw total strictly greater than the opponents'): each team scores its own raw total divided by 10 and rounded by the official thresholds:
+  - suit contract: the lower score rounds up from 6 and the higher score from 7 (e.g. 76–86 → 8–8, 86–126 → 9–12);
+  - All Trump: the lower score rounds up from 4 and the higher score from 5 (e.g. 124–134 → 13–13);
+  - No Trump: each team's doubled score rounds half-up to the nearest ten (e.g. 146–114 → 15–11, 350–0 → 35–0).
+  With these thresholds the rounded scores always add up to the rounded deal total.
 - **Declarer failed** (raw total strictly lower): the opponents score the whole rounded deal total; the declaring team scores nothing.
-- **Hanging** (raw totals equal): the opponents bank their part now and the declarer's share is rounded up and carried over to whoever wins the next deal.
+- **Hanging** (raw totals equal): the opponents bank the remainder of the rounded deal total now and the declarer's share is rounded up and carried over to whoever wins the next deal (AT 154–154 → 15 banked, 16 hanging; suit 106–106 → 10 banked, 11 hanging).
 - **Contra / Recontra**: the winner takes the entire rounded total multiplied by 2 or 4; a tie hangs the multiplied total. Recontra is ×4 in total.
 - Hanging points from the previous deal are added to the team that wins the next deal, alongside that deal's result.
 
 ### End of the game
 
 - The game is played to **151 points**. A team wins when it reaches at least 151 with a strictly higher score than the other team; a tie means the game continues.
-- **“С капо не се излиза”**: if the deal that reaches 151 is a capot, one more deal must be played before the game can end.
+- **“С капо не се излиза”**: if the deal that reaches 151 is a capot, one more deal must be played before the game can end; the deal summary shows a note that another deal will be played, and the flag resets for the following deal.
 
 ## Project layout
 
@@ -183,7 +187,7 @@ belot/
       cards.ts          deck, values, strength, sorting
       rules.ts          legal cards, trick winner, belot validity
       announcements.ts  sequences/kares/belots detection, manual selection, comparison
-      scoring.ts        deal scoring, conserved rounding, hanging/doubled rules
+      scoring.ts        deal scoring, contract-aware rounding, hanging/doubled rules
       game.ts           BelotGame state machine (bidding, manual declare/autoDeclare, play, next deal)
     ai/                 bots: hand evaluation, contract bidding, card play
     online/
@@ -232,7 +236,7 @@ The test suite covers:
 - trick winning and legal-card obligations in suit, No Trump and All Trump contracts;
 - announcement detection, comparison and cancellation;
 - manual declarations: option enumeration, conflicting selections, belot selection/skipping (`lostBelots`), revealing/auto-declaring on the first played card, and rejection after the first card;
-- scoring (made, failed, hanging, contra/recontra, NT doubling, capot, conserved rounding);
+- scoring (made, failed, hanging, contra/recontra, NT doubling, capot, contract-aware rounding);
 - auction flow (contra/recontra, weaker-bid rejection, passed-out deals), the 151-point finish, the capot extra-deal rule and ties above 151;
 - private rooms: create/join codes, seat limits, lobby disconnects and host promotion, in-game disconnect + bot takeover + `playerId` reconnect, explicit leave replacement, host-only actions, host-away fallback, personalized state sanitization, a full bot-driven game to game over and restart to the lobby;
 - accounts: registration and validation, case-insensitive unique usernames, password hashing, session persistence across store reloads, logout, stats and recent-game history, account-named online rooms, and online game results recorded when the game finishes;

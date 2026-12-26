@@ -20,10 +20,23 @@ export function sequencePoints(length: number): number {
   return 20;
 }
 
-/** Всички възможни поредици (3+ карти) в ръка, включително вътрешните. */
+/**
+ * Каноничните поредици в ръка. Всяка максимална последователност от един цвят
+ * се обявява като една комбинация, като се комбинират само 5 карти:
+ * 3 карти → терца, 4 → кварта, 5–7 → една квинта (най-горните 5 карти),
+ * а 8 поредни → квинта (10–A) + терца (7–9). Междинни прозорци не се обявяват.
+ */
 function sequencesOf(hand: Card[]): Combo[] {
   const bySuit = groupBySuit(hand);
   const out: Combo[] = [];
+  const sequence = (suit: Suit, part: Rank[]): Combo => ({
+    kind: 'sequence',
+    points: sequencePoints(part.length),
+    length: part.length,
+    topRank: part[part.length - 1],
+    suit,
+    cards: part.map((rank) => ({ suit, rank })),
+  });
   for (const suit of SUITS) {
     const ranks = bySuit[suit]
       .map((c) => c.rank)
@@ -37,20 +50,13 @@ function sequencesOf(hand: Card[]): Combo[] {
         end++;
       }
       const run = ranks.slice(start, end + 1);
-      // Анонсите са само терца (3), кварта (4) и квинта (5); по-дълга
-      // последователност се обявява чрез нейните поредици до 5 карти.
-      for (let len = 3; len <= Math.min(run.length, 5); len++) {
-        for (let s = 0; s <= run.length - len; s++) {
-          const part = run.slice(s, s + len);
-          out.push({
-            kind: 'sequence',
-            points: sequencePoints(len),
-            length: len,
-            topRank: part[part.length - 1],
-            suit,
-            cards: part.map((rank) => ({ suit, rank })),
-          });
-        }
+      if (run.length === 3 || run.length === 4) {
+        out.push(sequence(suit, run));
+      } else if (run.length >= 5 && run.length <= 7) {
+        out.push(sequence(suit, run.slice(run.length - 5)));
+      } else if (run.length >= 8) {
+        out.push(sequence(suit, run.slice(run.length - 5)));
+        out.push(sequence(suit, run.slice(0, 3)));
       }
       start = end;
     }

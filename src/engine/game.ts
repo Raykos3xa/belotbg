@@ -93,6 +93,7 @@ export class BelotGame {
 
     this.state.dealNumber += 1;
     this.state.dealer = dealer;
+    this.state.extraDeal = false;
     this.state.deal = {
       hands,
       undealt: deck.slice(index),
@@ -449,15 +450,14 @@ export class BelotGame {
       scoresAfter: scores,
     });
 
-    if (scores[0] >= this.state.targetScore || scores[1] >= this.state.targetScore) {
-      if (scores[0] !== scores[1]) {
-        if (result.capot) {
-          // „С капо не се излиза“ – играе се още едно раздаване.
-          this.state.extraDeal = true;
-        } else {
-          this.state.winner = (scores[0] > scores[1] ? 0 : 1) as Team;
-        }
-      }
+    const reachedTarget =
+      scores[0] >= this.state.targetScore || scores[1] >= this.state.targetScore;
+    const decided = reachedTarget && scores[0] !== scores[1];
+    // „С капо не се излиза“: капо, което стига за 151, не завършва играта,
+    // а изисква още едно раздаване. Флагът важи само за текущото раздаване.
+    this.state.extraDeal = decided && result.capot;
+    if (decided && !result.capot) {
+      this.state.winner = (scores[0] > scores[1] ? 0 : 1) as Team;
     }
     this.state.phase = 'dealEnd';
   }

@@ -249,7 +249,7 @@ const bg: Dict = {
   'gameover.final': 'Краен резултат',
   'gameover.newGame': 'Нова игра',
   'gameover.deals': 'изиграни раздавания',
-  'gameover.capoNote': 'С капо не се излиза — изигра се още едно раздаване.',
+  'result.capoExtra': 'С капо не се излиза — играе се още едно раздаване.',
   'settings.title': 'Настройки',
   'settings.sound': 'Звук',
   'settings.speed': 'Скорост',
@@ -527,7 +527,7 @@ const en: Dict = {
   'gameover.final': 'Final score',
   'gameover.newGame': 'New game',
   'gameover.deals': 'deals played',
-  'gameover.capoNote': '“You don’t win on a capot” — one more deal was played.',
+  'result.capoExtra': '“You don’t leave on a capot” — one more deal will be played.',
   'settings.title': 'Settings',
   'settings.sound': 'Sound',
   'settings.speed': 'Speed',
@@ -574,11 +574,11 @@ export const RULES: Record<Lang, { heading: string; blocks: { title: string; bod
       },
       {
         title: 'Наддаване',
-        body: 'Пръв обявява играчът вдясно от раздаващия. Възходящ ред: Спатия → Каро → Купа → Пика → Без коз → Всичко коз. Може да се обяви Контра срещу противникова обява и Реконтра в отговор. Наддаването приключва след три последователни паса.',
+        body: 'Пръв обявява играчът вдясно от раздаващия. Възходящ ред: Спатия → Каро → Купа → Пика → Без коз → Всичко коз. Може да се обяви Контра срещу противникова обява и Реконтра в отговор. Наддаването приключва след три последователни паса; ако и четиримата пасуват, се раздава отново.',
       },
       {
         title: 'Разиграване',
-        body: 'Задължително е отговарянето в искания цвят. При козова игра, ако нямаш от цвета и взятката е на противника, си длъжен да цакаш, а ако противникът вече е цакал – да надцакаш. При „Всичко коз“ трябва да се качваш в искания цвят. При „Без коз“ цакане няма.',
+        body: 'Задължително е отговарянето в искания цвят. При козова игра, ако нямаш от искания цвят и противникът печели взятката, си длъжен да цакаш, а ако вече е цакано – да надцакаш, ако можеш; когато партньорът ти печели взятката, играеш каквото искаш. При „Всичко коз“ в искания цвят трябва да качваш над най-високата изиграна карта. При „Без коз“ цакане няма.',
       },
       {
         title: 'Свалям картите',
@@ -586,11 +586,11 @@ export const RULES: Record<Lang, { heading: string; blocks: { title: string; bod
       },
       {
         title: 'Точки от карти',
-        body: 'Коз: J=20, 9=14, A=11, 10=10, K=4, Q=3, 7 и 8 = 0. Странични: A=11, 10=10, K=4, Q=3, J=2, 9, 8 и 7 = 0. При „Без коз“ точките се удвояват, а премията за капо не се удвоява.',
+        body: 'Коз: J=20, 9=14, A=11, 10=10, K=4, Q=3, 7 и 8 = 0. Странични: A=11, 10=10, K=4, Q=3, J=2, 9, 8 и 7 = 0. При „Без коз“ точките от карти и последното 10 се удвояват, а премията за капо (90) се добавя след удвояването и не се удвоява.',
       },
       {
         title: 'Анонси',
-        body: 'Обявяваш поредиците и каретата с първата си карта, дори тя да не участва в тях. Терца (3 поредни карти от един цвят) = 20, кварта (4) = 50, квинта (5) = 100. Редът е 7, 8, 9, 10, J, Q, K, A. Каре от 10, Q, K или A = 100, от 9 = 150, от J = 200. Една карта не може да участва и в каре, и в поредица.',
+        body: 'Обявяваш поредиците и каретата с първата си карта, дори тя да не участва в тях. Терца (3 поредни карти от един цвят) = 20, кварта (4) = 50, квинта (5 или повече поредни) = 100. Редът е 7, 8, 9, 10, J, Q, K, A. Комбинират се само 5 карти: 6 или 7 поредни дават една квинта (най-горните 5), а 8 поредни – квинта (10–A) и терца (7–9) за 120. Каре от 10, Q, K или A = 100, от 9 = 150, от J = 200. Една карта не може да участва и в каре, и в поредица.',
       },
       {
         title: 'Кои анонси се зачитат?',
@@ -598,19 +598,19 @@ export const RULES: Record<Lang, { heading: string; blocks: { title: string; bod
       },
       {
         title: 'Белот',
-        body: 'K и Q от коз носят 20 точки. При „Всичко коз“ можеш да обявиш по един белот от всеки цвят. При първото валидно изиграване на K или Q избери „Белот!“ или „Без белот“. Пропуснат белот не носи точки. При „Без коз“ няма анонси и белот.',
+        body: 'K и Q от коз носят 20 точки. При „Всичко коз“ можеш да обявиш по един белот от всеки цвят. Белот се обявява при изиграването на първата от двете карти, ако тя е първа за взятката, отговаря на искания цвят или цака; избери „Белот!“ или „Без белот“. Пропуснат белот не носи точки. При „Без коз“ няма анонси и белот.',
       },
       {
         title: 'Бонус премии',
-        body: 'Последното 10 носи 10 точки. Ако отбор вземе всичките 8 взятки – капо, носи още 90 точки.',
+        body: 'Последното 10 носи 10 точки (при „Без коз“ – 20). Ако отбор вземе всичките 8 взятки – капо, носи още 90 точки.',
       },
       {
         title: 'Изкарана, вкарана, висяща',
-        body: 'Ако обявилият отбор има повече точки, всеки записва своите (делено на 10 и закръглено). Ако има по-малко – противникът записва всички точки. При равенство играта виси и точките на обявилия отбор остават за печелещия следващото раздаване.',
+        body: 'Ако обявилият отбор има повече точки, всеки записва своите, разделени на 10 и закръглени: при коз по-малкият отбор закръгля нагоре от 6, а по-големият – от 7; при „Всичко коз“ – съответно от 4 и от 5; при „Без коз“ – след удвояването, нагоре от 5. Ако обявилият отбор има по-малко точки, противникът записва всички точки. При равенство точките на обявилия отбор висят (закръглят се нагоре) и отиват при спечелилия следващото раздаване, а противникът записва остатъка до закръгления сбор на раздаването.',
       },
       {
         title: 'Край на играта',
-        body: 'Играта свършва при 151 точки. При „С капо не се излиза“ се изиграва още едно раздаване. Контра удвоява, реконтра учетворява резултата.',
+        body: 'Играта свършва при 151 точки. Ако и двата отбора минат 151 в едно раздаване, печели този с повече точки, а при равенство играта продължава. При „С капо не се излиза“ се изиграва още едно раздаване. При контра победителят в раздаването записва удвоения сбор на всички точки (включително капото), а при реконтра – учетворения; при равенство цялото раздаване виси.',
       },
     ],
   },
@@ -623,11 +623,11 @@ export const RULES: Record<Lang, { heading: string; blocks: { title: string; bod
       },
       {
         title: 'Bidding',
-        body: 'The player to the dealer’s right bids first. Ascending order: Clubs → Diamonds → Hearts → Spades → No trump → All trump. You may Contra an opponent’s bid, and the declaring team may Recontra. Bidding ends after three consecutive passes.',
+        body: 'The player to the dealer’s right bids first. Ascending order: Clubs → Diamonds → Hearts → Spades → No trump → All trump. You may Contra an opponent’s bid, and the declaring team may Recontra. Bidding ends after three consecutive passes; if all four players pass, the next player deals again.',
       },
       {
         title: 'Playing',
-        body: 'You must follow suit. In a trump contract, if you are void in the led suit and an opponent is winning, you must trump; if an opponent has trumped, you must overtrump. In All Trump you must beat the highest card of the led suit. In No Trump there is no trumping.',
+        body: 'You must follow suit. In a trump contract, if you are void in the led suit and an opponent is winning, you must trump; if a trump has already been played, you must overtrump when you can. When your partner is winning, you may play any card. In All Trump you must beat the highest card of the led suit. In No Trump there is no trumping.',
       },
       {
         title: 'Hands down',
@@ -635,11 +635,11 @@ export const RULES: Record<Lang, { heading: string; blocks: { title: string; bod
       },
       {
         title: 'Card values',
-        body: 'Trump: J=20, 9=14, A=11, 10=10, K=4, Q=3, 7 and 8 = 0. Plain: A=11, 10=10, K=4, Q=3, J=2, 9, 8 and 7 = 0. In No Trump all points are doubled, but the capot premium is not.',
+        body: 'Trump: J=20, 9=14, A=11, 10=10, K=4, Q=3, 7 and 8 = 0. Plain: A=11, 10=10, K=4, Q=3, J=2, 9, 8 and 7 = 0. In No Trump card points and the last-trick 10 are doubled; the 90 capot bonus is added after doubling and is not doubled.',
       },
       {
         title: 'Announcements',
-        body: 'You declare sequences and four of a kind with your first card, even if it is outside the combination. A tierce (3 consecutive cards of one suit) is worth 20, a quarte (4) 50 and a quinte (5) 100. The order is 7, 8, 9, 10, J, Q, K, A. Four tens, queens, kings or aces score 100, four nines 150 and four jacks 200. A card cannot count in both a sequence and four of a kind.',
+        body: 'You declare sequences and four of a kind with your first card, even if it is outside the combination. A tierce (3 consecutive cards of one suit) is worth 20, a quarte (4) 50 and a quinte (5 or more consecutive) 100. The order is 7, 8, 9, 10, J, Q, K, A. Only 5 cards combine: 6 or 7 in a row make one quinte (the highest 5), while 8 in a row make a quinte (10–A) plus a tierce (7–9) for 120. Four tens, queens, kings or aces score 100, four nines 150 and four jacks 200. A card cannot count in both a sequence and four of a kind.',
       },
       {
         title: 'Which announcements score?',
@@ -647,19 +647,19 @@ export const RULES: Record<Lang, { heading: string; blocks: { title: string; bod
       },
       {
         title: 'Belote',
-        body: 'The king and queen of trumps are worth 20 points. In All Trump you can call one belote per suit. On the first eligible play of either card, choose “Belote!” to claim the bonus or “No belote” to forfeit it. No Trump has no announcements or belotes.',
+        body: 'The king and queen of trumps are worth 20 points. In All Trump you can call one belote per suit. Belote is called when the first of the two cards is played, provided it leads the trick, follows the led suit or trumps; choose “Belote!” or “No belote”. A skipped belote scores nothing. No Trump has no announcements or belotes.',
       },
       {
         title: 'Bonus points',
-        body: 'The last trick is worth 10. Winning all eight tricks is a capot and adds another 90.',
+        body: 'The last trick is worth 10 (20 in No Trump). Winning all eight tricks is a capot and adds another 90.',
       },
       {
         title: 'Made, failed, hanging',
-        body: 'If the declaring team has more points, both teams score their own points divided by ten and rounded. If the declaring team has fewer, the opponents score everything. If the points are equal the deal hangs and the declarer’s points carry over to whoever wins the next deal.',
+        body: 'If the declaring team has more points, both teams score their own points divided by ten and rounded: in a suit contract the lower score rounds up from 6 and the higher from 7; in All Trump from 4 and 5; in No Trump after doubling, up from 5. If the declaring team has fewer, the opponents score everything. If the points are equal the deal hangs: the declarer’s points are rounded up and carried over to whoever wins the next deal, while the opponents bank the rest of the rounded deal total.',
       },
       {
         title: 'End of the game',
-        body: 'The game ends at 151 points. “You don’t leave on a capot” — one more deal is played after a capot that reaches 151. Contra doubles and recontra quadruples the score.',
+        body: 'The game ends at 151 points. If both teams pass 151 in the same deal, the higher score wins; a tie means play continues. “You don’t leave on a capot” — one more deal is played after a capot that reaches 151. Under Contra the winner of the deal scores the doubled total of all points (capot included), under Recontra quadrupled; a tie hangs the whole deal.',
       },
     ],
   },

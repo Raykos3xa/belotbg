@@ -20,11 +20,36 @@ describe('анонси', () => {
     expect(chooseCombos(CS('7C 8C')).filter((c) => c.kind === 'sequence')).toHaveLength(0);
   });
 
-  it('не създава поредици по-дълги от квинта и комбинира квинта с терца', () => {
-    const hand = CS('7C 8C 9C 10C JC QC KC AC');
-    const combos = chooseCombos(hand);
-    expect(combos.filter((c) => c.kind === 'sequence').map((c) => c.length)).toEqual([5, 3]);
-    expect(combos.reduce((sum, c) => sum + c.points, 0)).toBe(120);
+  it('шест или седем поредни карти дават само една квинта от най-горните пет', () => {
+    const six = chooseCombos(CS('7C 8C 9C 10C JC QC 7D 8D')).filter((c) => c.kind === 'sequence');
+    expect(six).toHaveLength(1);
+    expect(six[0].length).toBe(5);
+    expect(six[0].points).toBe(100);
+    expect(six[0].cards.map((c) => c.rank)).toEqual(['8', '9', '10', 'J', 'Q']);
+    expect(six[0].topRank).toBe('Q');
+
+    const seven = chooseCombos(CS('7C 8C 9C 10C JC QC KC 7D')).filter((c) => c.kind === 'sequence');
+    expect(seven).toHaveLength(1);
+    expect(seven[0].length).toBe(5);
+    expect(seven[0].points).toBe(100);
+    expect(seven[0].cards.map((c) => c.rank)).toEqual(['9', '10', 'J', 'Q', 'K']);
+    expect(seven[0].topRank).toBe('K');
+  });
+
+  it('осем поредни карти дават квинта 10–A и терца 7–9 за 120', () => {
+    const sequences = chooseCombos(CS('7C 8C 9C 10C JC QC KC AC')).filter(
+      (c) => c.kind === 'sequence',
+    );
+    expect(sequences.map((c) => c.length)).toEqual([5, 3]);
+    const quinte = sequences.find((c) => c.length === 5)!;
+    const tierce = sequences.find((c) => c.length === 3)!;
+    expect(quinte.cards.map((c) => c.rank)).toEqual(['10', 'J', 'Q', 'K', 'A']);
+    expect(quinte.topRank).toBe('A');
+    expect(quinte.points).toBe(100);
+    expect(tierce.cards.map((c) => c.rank)).toEqual(['7', '8', '9']);
+    expect(tierce.topRank).toBe('9');
+    expect(tierce.points).toBe(20);
+    expect(sequences.reduce((sum, c) => sum + c.points, 0)).toBe(120);
   });
 
   it('отчита каре от валета като 200 точки', () => {

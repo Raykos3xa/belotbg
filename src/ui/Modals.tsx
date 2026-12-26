@@ -517,6 +517,9 @@ export function DealSummary({
             {translate(lang, 'result.hangingNew')}: <b>+{result.hangingOut}</b>
           </div>
         )}
+        {state.extraDeal && (
+          <div className="hanging-note capot-note">{translate(lang, 'result.capoExtra')}</div>
+        )}
 
         <div className="summary-scores">
           <span>
@@ -568,7 +571,6 @@ export function GameOver({
           {name || translate(lang, 'score.us')} {state.scores[ourTeam]} : {state.scores[oppTeam]}{' '}
           {translate(lang, 'score.them')}
         </p>
-        {state.extraDeal && <p className="gameover-note">{translate(lang, 'gameover.capoNote')}</p>}
         <div className="gameover-stats">
           <span>
             {translate(lang, 'gameover.deals')}: <b>{state.history.length}</b>

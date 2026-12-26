@@ -12,27 +12,24 @@ import type {
 } from './types';
 
 /**
- * Закръгляне със запазване на общия брой точки: сборът на закръглените
- * точки на двата отбора трябва да е равен на закръгления сбор на
- * раздаването (например 76–86 при общо 162 дава 7–9, а не 8–9).
+ * Закръгляне до десетици на изкарана игра според официалните правила:
+ * - игра на коз (боя): отборът с по-малко точки закръгля нагоре от 6,
+ *   а отборът с повече точки – от 7 (например 86–76 става 8–8);
+ * - „Всичко коз“: отборът с по-малко точки закръгля нагоре от 4,
+ *   а отборът с повече точки – от 5 (например 124–134 става 13–13);
+ * - „Без коз“: след удвояването – обикновено закръгляне нагоре от 5.
+ * При равни точки се закръгля по общото правило (равенството по принцип виси).
  */
-export function conservedRound(a: number, b: number): [number, number] {
-  const total = Math.round((a + b) / 10);
-  let ra = Math.round(a / 10);
-  let rb = Math.round(b / 10);
-  const fracA = a / 10 - Math.floor(a / 10);
-  const fracB = b / 10 - Math.floor(b / 10);
-  let guard = 0;
-  while (ra + rb > total && guard++ < 10) {
-    if (fracA < fracB || (fracA === fracB && a <= b)) ra -= 1;
-    else rb -= 1;
-  }
-  guard = 0;
-  while (ra + rb < total && guard++ < 10) {
-    if (fracA > fracB || (fracA === fracB && a <= b)) ra += 1;
-    else rb += 1;
-  }
-  return [ra, rb];
+export function roundMadeDeal(contract: ContractKind, a: number, b: number): [number, number] {
+  if (contract === 'NT' || a === b) return [Math.round(a / 10), Math.round(b / 10)];
+  const lowFirst = a < b;
+  const low = lowFirst ? a : b;
+  const high = lowFirst ? b : a;
+  const lowFrom = contract === 'AT' ? 4 : 6;
+  const highFrom = contract === 'AT' ? 5 : 7;
+  const roundedLow = Math.floor(low / 10) + (low % 10 >= lowFrom ? 1 : 0);
+  const roundedHigh = Math.floor(high / 10) + (high % 10 >= highFrom ? 1 : 0);
+  return lowFirst ? [roundedLow, roundedHigh] : [roundedHigh, roundedLow];
 }
 
 function comboLine(combo: Combo): PremiumLine {
@@ -147,7 +144,7 @@ export function scoreDeal(ctx: ScoreContext): DealResult {
     dealWinner = raw[0] > raw[1] ? 0 : 1;
     if (dealWinner === declarerTeam) {
       outcome = 'made';
-      awarded = conservedRound(raw[0], raw[1]);
+      awarded = roundMadeDeal(contract, raw[0], raw[1]);
     } else {
       outcome = 'failed';
       awarded[opponentTeam] = Math.round(totalRaw / 10);

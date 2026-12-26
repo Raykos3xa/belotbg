@@ -114,9 +114,11 @@ describe('BelotGame — край на играта', () => {
     game.nextDeal();
     expect(game.state.dealNumber).toBe(2);
     expect(game.state.phase).toBe('bidding');
+    expect(game.state.extraDeal).toBe(false);
     finishFabricated(game, [1, 0, 0, 0, 0, 0, 0, 0], 0);
     expect(game.state.deal!.result!.capot).toBe(false);
     expect(game.state.winner).toBe(0);
+    expect(game.state.extraDeal).toBe(false);
     expect(game.state.phase).toBe('dealEnd');
 
     game.nextDeal();
